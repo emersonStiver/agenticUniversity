@@ -6,7 +6,7 @@ resource "aws_vpc" "this" {
 }
 
 resource "aws_subnet" "this" {
-  for_each                = local.subnets
+  for_each = local.subnets
   #for each creates a subnet for each element in the MAP and it labels each instance with that key
   vpc_id                  = aws_vpc.this.id
   cidr_block              = each.value.cidr

@@ -13,7 +13,7 @@ remote_state {
   config = {
     bucket = "tfstate-bucket-account-${local.account_vars.account_id}"
     key = "${path_relative_to_include()}/terraform.tfstate"
-    region = "${local.region_vars.aws_region}"
+    region = "${local.region_vars.region}"
     profile = "${local.env_vars.environment}"
     encrypt = true
     use_lockfile = true
@@ -26,7 +26,7 @@ generate "provider" {
   if_exists = "overwrite_terragrunt"
   contents = <<EOF
     provider "aws" {
-     region = "${local.region_vars.aws_region}"
+     region = "${local.region_vars.region}"
      profile = "${local.env_vars.environment}"
     }
   EOF

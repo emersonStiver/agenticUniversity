@@ -1,29 +1,29 @@
 locals {
-    # Assigns each tier its own zone of addresses inside the VPC.
-    #
-    # Why cidrsubnets and not cidrsubnet:
-    #   cidrsubnet(prefix, newbits, netnum) cuts the network into 2^newbits equal
-    #   slices and returns the one at position netnum. Each call is independent
-    #   and knows nothing about the others, so with tiers of different sizes you'd
-    #   have to calculate every netnum by hand to avoid overlaps.
-    #
-    #   cidrsubnets(prefix, newbits...) takes one newbits per tier and allocates
-    #   the blocks one after another, in list order, with no overlaps. Alignment
-    #   can still leave gaps, which is why the tier list goes largest first.
-    #
-    # zipmap then pairs each tier name with its block.
-    #
-    # Output example (VPC 10.0.0.0/16):
-    #   {
-    #     "public_sub"      = "10.0.0.0/20"    # newbits 4
-    #     "private_app_sub" = "10.0.16.0/24"   # newbits 8
-    #     ...
-    #   }
-    network_layout = zipmap(
-      [for t in var.tiers : t.name],
-      cidrsubnets(var.vpc_cidr, [for t in var.tiers : t.zone_newbits]...)
-    )
-    
+  # Assigns each tier its own zone of addresses inside the VPC.
+  #
+  # Why cidrsubnets and not cidrsubnet:
+  #   cidrsubnet(prefix, newbits, netnum) cuts the network into 2^newbits equal
+  #   slices and returns the one at position netnum. Each call is independent
+  #   and knows nothing about the others, so with tiers of different sizes you'd
+  #   have to calculate every netnum by hand to avoid overlaps.
+  #
+  #   cidrsubnets(prefix, newbits...) takes one newbits per tier and allocates
+  #   the blocks one after another, in list order, with no overlaps. Alignment
+  #   can still leave gaps, which is why the tier list goes largest first.
+  #
+  # zipmap then pairs each tier name with its block.
+  #
+  # Output example (VPC 10.0.0.0/16):
+  #   {
+  #     "public_sub"      = "10.0.0.0/20"    # newbits 4
+  #     "private_app_sub" = "10.0.16.0/24"   # newbits 8
+  #     ...
+  #   }
+  network_layout = zipmap(
+    [for t in var.tiers : t.name],
+    cidrsubnets(var.vpc_cidr, [for t in var.tiers : t.zone_newbits]...)
+  )
+
 
 
   # Each tier (public-app, private-app, ...) gets its own zone of addresses.
@@ -41,8 +41,8 @@ locals {
   az_newbits = 2
 
   #tenemos x cantidad de tiers (pub_sub, pri_app_sub, pri_db_sub, admin_sub, spare_sub)
-                                #pub_sub-az1, pub_sub-az2, pub_sub-az3
-                                #pri_app_sub-az1, pri_app_sub-az2, pri_app_sub-az3
+  #pub_sub-az1, pub_sub-az2, pub_sub-az3
+  #pri_app_sub-az1, pri_app_sub-az2, pri_app_sub-az3
   subnet_list = flatten([
     for t in var.tiers : [
       for i, az in var.azs : {
@@ -55,6 +55,6 @@ locals {
       }
     ] if t.create
   ])
-  subnets = {for s in subnet_list : s.key => s}
+  subnets     = { for s in subnet_list : s.key => s }
   public_tier = one([for t in var.tiers : t.name if t.public])
 }

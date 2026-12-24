@@ -14,7 +14,7 @@ public class Controller {
     public String getMethodName(@RequestParam String param) {
         
         return new String();
+        
     }
-    
-    
+
 }

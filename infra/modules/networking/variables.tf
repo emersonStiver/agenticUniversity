@@ -23,13 +23,13 @@ variable "azs" {
 }
 
 variable "tiers" {
-  description = "Ordered list. The order decides address allocation, so only append new tiers at the end."
+  description = "Ordered list of subnet types such as app, private-app, db, admin, spare. The order decides address allocation, so only append new tiers at the end."
   type = list(object({
     name         = string
-    zone_newbits = number                  # size of this tier's zone inside the VPC
-    public       = optional(bool, false)   # route to the internet gateway
-    nat          = optional(bool, false)   # outbound internet through NAT
-    create       = optional(bool, true)    # false = reserve the space, create nothing
+    zone_newbits = number                # size of the subnnet typ across the AZs inside the VPC
+    public       = optional(bool, false) # if the subnet type is public across the AZs, it will have a route to the internet gateway
+    nat          = optional(bool, false) # outbound internet through NAT
+    create       = optional(bool, true)  # false = reserve the space, create nothing
   }))
 }
 
